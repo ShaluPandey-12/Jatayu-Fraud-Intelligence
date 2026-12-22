@@ -1,6 +1,8 @@
 Jatayu – Fraud Intelligence Platform
+
 Live Demo: https://jatayu-fraud-intelligence.vercel.app/
-📂 GitHub Repository: https://github.com/ShaluPandey-12/Jatayu-Fraud-Intelligence
+
+GitHub Repository: https://github.com/ShaluPandey-12/Jatayu-Fraud-Intelligence
 # Jatayu: Behavioral Fraud Intelligence
 
 Virtusa Jatayu Season 6, Use Case 2 (Forward Deployed Engineering). A bank-manager console that detects abnormal
