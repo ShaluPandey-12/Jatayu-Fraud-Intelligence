@@ -1,0 +1,20 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2
+python-multipart>=0.0.9
+pandas>=2.0
+numpy>=1.26
+scikit-learn>=1.3
+joblib>=1.3
+networkx>=3.0
+anthropic>=0.40
+python-dotenv>=1.0
+httpx>=0.27
+PyJWT>=2.8
+langgraph>=0.2
+chromadb>=0.5
+pypdf>=4.0
+# only needed if your saved models are XGBoost/LightGBM (the Sparkov and IEEE notebooks use plain scikit-learn)
+# xgboost
+# lightgbm
+pytest>=8

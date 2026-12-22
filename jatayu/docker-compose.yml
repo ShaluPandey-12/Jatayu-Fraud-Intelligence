@@ -1,0 +1,23 @@
+# Two containers: backend (FastAPI + models + agent) and frontend (React via nginx).
+services:
+  backend:
+    build: ./backend
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      DATA_DIR: /data
+    volumes:
+      - jatayu_data:/data
+      - ./backend/models:/srv/models:ro     # drop your trained .pkl files here
+      - ./backend/policies:/srv/policies    # bank policy documents for the RAG agent
+    restart: unless-stopped
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+volumes:
+  jatayu_data:
