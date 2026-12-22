@@ -1,158 +1,88 @@
-# Jatayu – Fraud Intelligence Platform
+# Jatayu: Behavioral Fraud Intelligence
 
-### AI-Powered Financial Fraud Detection and Intelligence System
+Virtusa Jatayu Season 6, Use Case 2 (Forward Deployed Engineering). A bank-manager console that detects abnormal
+activity in uploaded transactions, explains it, investigates it with an AI agent, and lets a human make the final call.
 
-**Detect | Analyze | Monitor | Protect**
-
-## Live Demo
-
-[**Visit Jatayu – Fraud Intelligence Platform**](https://jatayu-fraud-intelligence.vercel.app/)
-
-## About the Project
-
-Jatayu is an AI-powered Fraud Intelligence Platform designed to identify, analyze, and manage suspicious financial activities. It provides an interactive environment for fraud monitoring and investigation through intelligent analysis and role-based access.
-
-The platform aims to make fraud monitoring more efficient by bringing relevant information and insights together in a centralized dashboard.
-
-## Key Features
-
-- Fraud detection and suspicious transaction analysis.
-- OTP-based authentication.
-- Role-based access for Managers and Employees.
-- Interactive fraud monitoring dashboard.
-- Fraud investigation and activity review.
-- Fraud-related intelligence insights.
-
-## Technology Stack
-
-| Component | Technologies |
-|---|---|
-| Frontend | React.js, Vite |
-| Backend | Python, FastAPI |
-| API | REST API |
-| Frontend Deployment | Vercel |
-| Backend Deployment | Render |
-| Version Control | Git, GitHub |
-
-## Project Structure
-
-```text
-Jatayu-Fraud-Intelligence/
-│
-└── jatayu/
-    ├── frontend/
-    │   ├── src/
-    │   ├── public/
-    │   └── package.json
-    │
-    ├── backend/
-    │   ├── app/
-    │   └── requirements.txt
-    │
-    ├── docs/
-    ├── docker-compose.yml
-    └── README.md
+```
+backend/    FastAPI, SQLite, scikit-learn models, LangGraph agent, ChromaDB RAG   -> :8000 (API docs at /docs)
+frontend/   React + Vite, light glassmorphism UI (16 pages)                                        -> :5173 (dev) or :8080 (Docker)
+docs/       ARCHITECTURE.md (diagrams, data flow, security)
 ```
 
-## Installation and Setup
-
-### 1. Clone the Repository
+## Run locally (VS Code)
 
 ```bash
-git clone https://github.com/ShaluPandey-12/Jatayu-Fraud-Intelligence.git
-```
-
-### 2. Navigate to the Project Directory
-
-```bash
-cd Jatayu-Fraud-Intelligence/jatayu
-```
-
-### 3. Backend Setup
-
-```bash
+# 1. backend
 cd backend
-python -m venv venv
-```
-
-Activate the virtual environment on Windows:
-
-```bash
-venv\Scripts\activate
-```
-
-Install the required dependencies:
-
-```bash
+python -m venv venv && venv\Scripts\activate          # Mac/Linux: source venv/bin/activate
 pip install -r requirements.txt
-```
+copy .env.example .env                                 # Mac/Linux: cp .env.example .env
+uvicorn app.main:app --reload --port 8000
 
-Start the backend server:
-
-```bash
-uvicorn app.main:app --reload
-```
-
-Backend URL: `http://127.0.0.1:8000`
-
-### 4. Frontend Setup
-
-Open a new terminal:
-
-```bash
-cd Jatayu-Fraud-Intelligence/jatayu/frontend
-```
-
-Install dependencies:
-
-```bash
+# 2. frontend (second terminal)
+cd frontend
 npm install
+npm run dev                                            # open http://localhost:5173
 ```
 
-Create a `.env` file in the frontend directory:
-
-```env
-VITE_API_URL=http://127.0.0.1:8000
-```
-
-Start the frontend:
+## Run with Docker (two containers)
 
 ```bash
-npm run dev
+cp backend/.env.example backend/.env      # then edit (API key, JWT_SECRET)
+docker compose up --build                 # open http://localhost:8080
 ```
 
-Open the local URL displayed in the terminal.
+## Sign in (demo mode)
 
-## Demo Credentials
+| Role | Phone | Can do |
+|---|---|---|
+| Manager | 9000000001 | everything |
+| Employee | 9000000002 / 9000000003 | upload data only |
 
-| Role | Mobile Number |
+Enter the phone, the OTP appears on screen (demo mode, no SMS provider). Sessions end after 60 minutes, or 15 minutes of
+inactivity. For real SMS set `OTP_DEMO_MODE=false` and the `TWILIO_*` values in `.env` (that path is untested).
+
+## Pages (manager)
+
+Home, Dashboard (date filter, KPIs, rules-vs-AI), Transactions (filters, detail drawer, CSV export), Fraud alerts,
+Behavioral intelligence (feature vectors, baselines, new patterns, feature dictionary), Network analysis,
+AI investigation, Case management (board, notes, workflow), Live scoring, Reports (PDF export), Model performance,
+Dataset lab (PaySim / Sparkov / IEEE-CIS auto-detect, quality diagnostics, synthetic generator, delete imports),
+Rules and scoring (editable rules, thresholds, weights), Administration (team, policies, audit log, session timeout).
+Employees see only Upload (receipt only, no analysis).
+Risk bands: Low <30, Medium 30-59, High 60-79, Critical 80+.
+
+## Demo script (5 minutes)
+
+1. Sign in as **employee** (9000000002) in a private window, Upload, "Download sample data", submit.
+2. Sign in as **manager**. The banner and bell show new critical cases; Dashboard shows the totals.
+3. Open a case in **AI investigation**: findings, policies, similar past cases, graph, "Why was this flagged".
+4. Ask the copilot "Which accounts are connected to it?".
+5. **Confirmed fraud: approve block**: account frozen, weights shift. Live scoring now returns HOLD.
+6. Behavioral intelligence > New patterns: unknown-pattern discovery. Rules page: add a rule and apply it.
+7. Dataset lab: upload a raw PaySim/IEEE-CIS/Sparkov CSV and read the diagnostics.
+
+## Plugging in your trained models
+
+Put files in `backend/models/` (see `backend/models/README.txt`):
+
+| File | Source |
 |---|---|
-| Manager | 9000000001 |
-| Employee | 9000000002 |
-| Employee | 9000000003 |
+| `sparkov_model.pkl` (or `fraud_detection_model.pkl`) | Sparkov notebook, already saves a dict with model, threshold, feature_columns |
+| `ieee_model.pkl` | IEEE-CIS notebook **does not save a model yet**. Add a last cell: `joblib.dump({"model": model, "threshold": 0.5, "feature_columns": X_train.columns.tolist()}, "/kaggle/working/ieee_model.pkl", compress=3)` |
+| `paysim_model.pkl` | PaySim notebook (or train one: `python scripts/train_paysim.py --csv PS_log.csv`, or `--demo`) |
 
-**Note:** OTP availability depends on the authentication configuration. In demo mode, use the OTP displayed by the application.
+Check what loaded: Admin > System. Missing models fall back to a heuristic so the app always runs. Use the same
+scikit-learn version as Kaggle where possible (`python scripts/inspect_model.py backend/models/x.pkl`).
 
-## Deployment
+## AI agent
 
-The project is deployed using:
+Set `ANTHROPIC_API_KEY` in `.env` to use Claude inside the LangGraph agent and chatbot. Without a key a rule-based writer
+is used. Either way a guardrail checks every account id and figure in the report against the data, and the final
+decision is always human.
 
-- **Frontend:** Vercel
-- **Backend:** Render
+## Tests
 
-**Live Application:** [Jatayu – Fraud Intelligence Platform](https://jatayu-fraud-intelligence.vercel.app/)
-
-## Project Objective
-
-To develop an intelligent fraud intelligence platform that supports the identification and monitoring of suspicious financial activities, simplifies investigation workflows, and provides a centralized interface for fraud-related insights.
-
-## Developer
-
-**Shalu Pandey**
-
-- GitHub: [ShaluPandey-12](https://github.com/ShaluPandey-12)
-- LinkedIn: [Shalu Pandey](https://www.linkedin.com/in/shalu-pandey-3b68b1307/)
-
----
-
-*Jatayu – Building Smarter and Safer Financial Intelligence.*
+```bash
+cd backend && python tests/make_replica_models.py && pytest -q
+```
